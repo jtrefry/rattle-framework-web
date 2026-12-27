@@ -35,6 +35,9 @@ async function main() {
   await until("its island", () => tab.run('document.querySelector("task-count meter")?.max === 1'));
   await tab.run('document.querySelector("#tasks button").click()');
   await until("it is done", () => count("#tasks li.done"));
+  // In a browser, but not in jsdom, a button with this name hides `form.action`.
+  await tab.run(`(() => { const form = document.querySelector('form[action="/tasks"]'); const button = document.createElement("button"); button.name = "action"; button.value = "add"; form.append(button); form.elements.title.value = "feed the snake"; button.click(); button.remove(); })()`);
+  await until("the task of a button that is called action", () => has("feed the snake"));
   check((await tab.run("window.first")) === true && tab.loads() === 1, "the page was loaded again");
   console.log("ok      forms and islands, without loading the page again");
 

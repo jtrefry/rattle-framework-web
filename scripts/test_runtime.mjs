@@ -95,6 +95,22 @@ await test("forms with data-target post URL-encoded fields", async () => {
   check(String(page.calls[0].init.body) === "title=Ship+it+%26+more", String(page.calls[0].init.body));
 });
 
+await test("the button that sends a form adds its value, and may have its own address and method", async () => {
+  const page = browser(
+    '<body><form method="post" action="/tasks" data-target="#list"><input name="title" value="Ship it"><button name="then" value="stay">Add</button><button id="find" name="then" value="look" formaction="/find" formmethod="get">Find</button></form><ul id="list"></ul></body>',
+    { "/tasks": [html, "<li>Added</li>"], "/find": [html, "<li>Found</li>"] },
+  );
+  page.click("button");
+  await settle();
+  check(page.document.querySelector("#list").innerHTML === "<li>Added</li>", page.document.body.innerHTML);
+  check(String(page.calls[0].init.body) === "title=Ship+it&then=stay", String(page.calls[0].init.body));
+  page.click("#find");
+  await settle();
+  check(page.document.querySelector("#list").innerHTML === "<li>Found</li>", page.document.body.innerHTML);
+  check(page.calls[1].init.method === "GET", page.calls[1].init.method);
+  check(page.calls[1].url === "https://app.test/find?title=Ship+it&then=look", page.calls[1].url);
+});
+
 await test("boosted links swap the body, title, and history", async () => {
   const page = browser('<body data-boost><a href="/next">next</a></body>', {
     "/next": [html, "<html><head><title>Two</title></head><body data-boost><p id=two>two</p></body></html>"],
@@ -270,6 +286,24 @@ await test("a link to a part of another page goes there", async () => {
   await settle();
   check(page.window.location.href === "https://app.test/next#p%C3%A4rt", page.window.location.href);
   check(JSON.stringify(seen) === '["p\u00e4rt"]' && page.scrolls.length === 0, "it went to " + seen);
+});
+
+await test("a part whose name is not well encoded does not break the way back", async () => {
+  for (const [hash, part] of [["#100%", "100%"], ["#%E4", undefined]]) {
+    const page = browser(`<body data-boost><p id=one>one</p><a href="/next${hash}">next</a></body>`, {
+      "/start": [html, "<body data-boost><p id=one>one</p></body>"],
+      "/next": [html, '<body data-boost><p id="100%">part</p></body>'],
+    });
+    const seen = [];
+    page.window.Element.prototype.scrollIntoView = function () { seen.push(this.id); };
+    page.click("a");
+    await settle();
+    check(page.window.location.hash === hash && seen[0] === part, `${hash}: it went to ${seen}`);
+    page.window.history.back();
+    await settle();
+    await settle();
+    check(page.document.querySelector("#one"), `${hash}: ${page.document.body.innerHTML}`);
+  }
 });
 
 await test("after a redirect, the address is where it led", async () => {

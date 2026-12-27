@@ -107,9 +107,13 @@ export async function finish(test) {
   for (const child of programs.reverse()) {
     await stop(child);
   }
-  rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
   if (failed) {
     console.log(`FAILED  ${failed.message}`);
   }
+  // Chrome's helpers may still write there for a moment after Chrome has ended.
+  await until("the folder of Chrome is gone", () => {
+    rmSync(folder, { recursive: true, force: true });
+    return true;
+  });
   process.exit(failed ? 1 : 0);
 }

@@ -132,7 +132,7 @@ To change a header for one page, use `with(page).header(name, value)`. To change
 
 ## The browser script
 
-`rattle.js` updates part of a page without reloading all of it. You control it with attributes in your HTML, so you do not have to write JavaScript. It is about 1.5 KB when compressed, and pages work without it.
+`rattle.js` updates part of a page without reloading all of it. You control it with attributes in your HTML, so you do not have to write JavaScript. It is about 1.7 KB when compressed, and pages work without it.
 
 | Attribute | What it does |
 |---|---|

@@ -98,7 +98,7 @@ If you remove the word `public`, the app no longer builds, because `hello` does 
 ## What is included
 
 - **Pages** that are sent all at once, or in parts so that the first part shows sooner
-- **Updates without reloading the page,** by adding attributes to your HTML. The script for this is about 1.5 KB, and pages work without it
+- **Updates without reloading the page,** by adding attributes to your HTML. The script for this is about 1.7 KB, and pages work without it
 - **Forms, cookies and JSON,** checked against your types
 - **Interactive parts** for anything that needs its own JavaScript, as standard web components
 - **CSS, images and scripts,** compressed once and cached by the browser
