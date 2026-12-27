@@ -156,4 +156,24 @@ mod tests {
             assert!(response.headers().get("content-security-policy").is_some());
         }
     }
+
+    #[test]
+    fn a_site_that_says_nothing_gets_every_header() {
+        struct Plain;
+        impl Site for Plain {}
+        crate::routes! { Plain { GET "/" public => save } }
+        let request = Request::new(Method::Get, Uri::parse("/").unwrap(), Version::Http11, HeaderMap::new(), Vec::new());
+        let response = axum::call(&Plain, &request);
+        for (name, value) in [
+            ("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; \
+              base-uri 'none'; frame-ancestors 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types rattle"),
+            ("X-Content-Type-Options", "nosniff"),
+            ("Referrer-Policy", "strict-origin-when-cross-origin"),
+            ("Cross-Origin-Opener-Policy", "same-origin"),
+            ("X-Frame-Options", "DENY"),
+            ("Cache-Control", "no-store"),
+        ] {
+            assert_eq!(response.headers().get(name), Some(value));
+        }
+    }
 }

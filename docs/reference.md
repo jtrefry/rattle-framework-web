@@ -145,8 +145,9 @@ To change a header for one page, use `with(page).header(name, value)`. To change
 - **On the server,** `is_fragment(&headers)` tells you whether the script is asking for part of a page. The same function can then answer both kinds of requests.
 - **If a request fails,** the script raises a `rattle:error` event. If it was loading a page, the browser loads it in the normal way instead.
 - **Only this script can insert HTML into the page.** The browser blocks all others.
+- **The back button works,** and so do links to a part of a page, such as `/news#latest`.
 
-`scripts/test_runtime.sh` tests the script. It needs Node 20 or newer.
+`scripts/test_runtime.sh` tests the script by itself, and `scripts/test_browser.mjs bazel-bin/tasks` tests it with a real app in Chrome. They need Node 22 or newer.
 
 ## Code that runs in the browser
 

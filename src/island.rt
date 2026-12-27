@@ -108,10 +108,11 @@ mod tests {
 
     #[test]
     fn custom_element_names_follow_html() {
-        for good in ["task-chart", "x-1", "my-el.v2"] {
+        for good in ["task-chart", "x-1", "x-0", "my-el.v2", "my-font-face"] {
             assert!(is_custom_element_name(good), "{good}");
         }
-        for bad in ["chart", "Task-chart", "-x", "1-x", "font-face", "a-b c", ""] {
+        for bad in ["chart", "Task-chart", "-x", "1-x", "a-b c", "", "annotation-xml", "color-profile", "font-face", "font-face-src",
+            "font-face-uri", "font-face-format", "font-face-name", "missing-glyph"] {
             assert!(!is_custom_element_name(bad), "{bad}");
         }
     }

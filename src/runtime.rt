@@ -27,7 +27,9 @@ impl Assets {
 /// forms with `data-target`, follows same-site links under `data-boost`
 /// without a full reload, prefetches them on hover, animates with View
 /// Transitions, and writes HTML only through a Trusted Types policy.
-/// `scripts/test_runtime.sh` tests it in jsdom.
+/// The browser itself goes to another part of the same page, so `shown` is the
+/// page without its part. `scripts/test_runtime.sh` tests the script in jsdom,
+/// and `scripts/test_browser.mjs` in Chrome.
 pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
 (() => {
   "use strict";
@@ -36,6 +38,8 @@ pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
   const html = (text) => (policy ? policy.createHTML(text) : text);
   const fresh = 10000;
   const cache = new Map();
+  const here = () => location.href.replace(/#.*/, "");
+  let shown = here();
 
   const sameOrigin = (url) => {
     try {
@@ -74,11 +78,15 @@ pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
       transition(() => {
         document.title = next.title;
         document.body.replaceWith(document.adoptNode(next.body));
+        if (push) {
+          const to = new URL(loaded.url);
+          to.hash = new URL(url).hash;
+          history.pushState(null, "", to);
+          const part = document.getElementById(decodeURIComponent(to.hash.slice(1)));
+          part ? part.scrollIntoView() : window.scrollTo(0, 0);
+        }
+        shown = here();
       });
-      if (push) {
-        history.pushState({ rattle: true }, "", loaded.url);
-        window.scrollTo(0, 0);
-      }
     } catch (error) {
       location.assign(url);
     }
@@ -159,7 +167,7 @@ pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
     }
   });
 
-  window.addEventListener("popstate", () => navigate(location.href, false));
+  window.addEventListener("popstate", () => here() !== shown && navigate(location.href, false));
 })();
 "#;
 
@@ -175,7 +183,7 @@ mod tests {
         let path = assets.path(RUNTIME_NAME).unwrap();
         let asset = assets.get(path.rsplit('/').next().unwrap()).unwrap();
         assert_eq!(asset.content_type, "text/javascript; charset=utf-8");
-        assert!(asset.gzip.as_ref().unwrap().len() < 1600);
+        assert!(asset.gzip.as_ref().unwrap().len() < 1700);
     }
 
     #[test]

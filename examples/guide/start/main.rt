@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: MIT
+
+//! GUIDE.md after step 1.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::net::SocketAddr;
+use std::process::ExitCode;
+use axum::{ServeConfig, State};
+use web::{Html, Page, Site};
+
+#[derive(Clone)]
+struct App {}
+
+impl Site for App {}
+
+web::routes! { App {
+    /// The list
+    GET "/" public => home,
+} }
+
+fn home(State(_app): State<App>) -> Page {
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.element_text("title", &[], "Tasks");
+        });
+        html.element("body", &[], |body| {
+            body.element_text("h1", &[], "Tasks");
+        });
+    });
+    Page(page)
+}
+
+fn main() -> ExitCode {
+    axum::exit(axum::run(App {}, SocketAddr::from(([127, 0, 0, 1], 3000)), ServeConfig::new()))
+}
+
+#[cfg(test)]
+mod tests;

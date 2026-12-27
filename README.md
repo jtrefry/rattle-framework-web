@@ -193,7 +193,7 @@ cd rattle-framework-web && bazel run //:hello
 - [Guide](GUIDE.md): build a task list with sign-in
 - [Reference](docs/reference.md): everything in the framework
 - [rattle-framework](https://github.com/jtrefry/rattle-framework): [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md), and [every feature you can use today](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md)
-- [AGENTS.md](AGENTS.md): how to work on the framework itself. Run the tests with `bazel test //...` and `scripts/test_runtime.sh`
+- [AGENTS.md](AGENTS.md): how to work on the framework itself. Run the tests with `bazel test //...`, `scripts/test_runtime.sh` and `scripts/test_browser.mjs bazel-bin/tasks`
 
 The snake at the top is Auroraborn, one of the rare ones to be found in [Rattle Trail](https://github.com/jtrefry/rattle-trail).
 
