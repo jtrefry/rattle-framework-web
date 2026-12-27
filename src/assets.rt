@@ -247,15 +247,24 @@ fn accepts_gzip(header: Option<&str>) -> bool {
     let Some(header) = header else {
         return false;
     };
-    header.split(',').any(|part| {
+    // A wildcard covers only encodings the client did not name.
+    let mut wildcard = false;
+    let mut gzip = None;
+    for part in header.split(',') {
         let mut pieces = part.split(';');
         let coding = pieces.next().unwrap_or("").trim();
         let refused = pieces.any(|piece| {
-            let piece = piece.trim();
-            piece.starts_with("q=0") && piece.trim_start_matches("q=0").trim_start_matches('.').chars().all(|c| c == '0')
+            piece.trim().split_once('=').is_some_and(|(name, value)| {
+                name.eq_ignore_ascii_case("q") && matches!(value, "0" | "0." | "0.0" | "0.00" | "0.000")
+            })
         });
-        (coding.eq_ignore_ascii_case("gzip") || coding == "*") && !refused
-    })
+        if coding.eq_ignore_ascii_case("gzip") {
+            gzip = Some(gzip.unwrap_or(false) || !refused);
+        } else if coding == "*" && !refused {
+            wildcard = true;
+        }
+    }
+    gzip.unwrap_or(wildcard)
 }
 
 fn matches_etag(header: Option<&str>, etag: &str) -> bool {
@@ -347,7 +356,9 @@ mod tests {
         assert_eq!(packed.headers().get("vary"), Some("Accept-Encoding"));
         assert_eq!(packed.headers().get("cache-control"), Some(IMMUTABLE));
         assert_eq!(packed.headers().get("content-type"), Some("text/css; charset=utf-8"));
-        for refused in ["gzip;q=0", "identity", "gzip; q=0.000"] {
+        let explicit = assets.respond(&file, &headers(&[("Accept-Encoding", "*;q=0, gzip;q=0.1")]));
+        assert_eq!(explicit.headers().get("content-encoding"), Some("gzip"));
+        for refused in ["gzip;q=0", "identity", "gzip; q=0.000", "gzip;q=0, *", "*;q=1, GZip;q=0.000", "gzip;Q=0"] {
             let plain = assets.respond(&file, &headers(&[("Accept-Encoding", refused)]));
             assert_eq!(plain.headers().get("content-encoding"), None, "{refused}");
             assert_eq!(plain.body(), css().as_slice());
