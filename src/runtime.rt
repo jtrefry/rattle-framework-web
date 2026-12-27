@@ -28,8 +28,9 @@ impl Assets {
 /// without a full reload, prefetches them on hover, animates with View
 /// Transitions, and writes HTML only through a Trusted Types policy.
 /// The browser itself goes to another part of the same page, so `shown` is the
-/// page without its part. `scripts/test_runtime.sh` tests the script in jsdom,
-/// and `scripts/test_browser.mjs` in Chrome.
+/// page without its part. A form is asked for its attributes, because a button
+/// with the name `action` hides `form.action`. `scripts/test_runtime.sh` tests
+/// the script in jsdom, and `scripts/test_browser.mjs` in Chrome.
 pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
 (() => {
   "use strict";
@@ -82,7 +83,11 @@ pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
           const to = new URL(loaded.url);
           to.hash = new URL(url).hash;
           history.pushState(null, "", to);
-          const part = document.getElementById(decodeURIComponent(to.hash.slice(1)));
+          let name = to.hash.slice(1);
+          try {
+            name = decodeURIComponent(name);
+          } catch (error) {}
+          const part = document.getElementById(name);
           part ? part.scrollIntoView() : window.scrollTo(0, 0);
         }
         shown = here();
@@ -151,12 +156,14 @@ pub const RUNTIME_JS: &str = r#"// rattle.js. MIT License.
       return;
     }
     event.preventDefault();
-    const method = (form.getAttribute("method") || "get").toUpperCase();
-    const fields = new URLSearchParams(new FormData(form));
+    const button = event.submitter;
+    const own = (name) => (button && button.getAttribute("form" + name)) || form.getAttribute(name) || "";
+    const method = own("method").toUpperCase() || "GET";
+    const fields = new URLSearchParams(new FormData(form, button));
     if (method === "GET") {
-      fragment(form, "GET", form.action.split("?")[0] + "?" + fields, null);
+      fragment(form, method, own("action").split("?")[0] + "?" + fields, null);
     } else {
-      fragment(form, method, form.action, fields);
+      fragment(form, method, own("action"), fields);
     }
   });
 
@@ -183,7 +190,7 @@ mod tests {
         let path = assets.path(RUNTIME_NAME).unwrap();
         let asset = assets.get(path.rsplit('/').next().unwrap()).unwrap();
         assert_eq!(asset.content_type, "text/javascript; charset=utf-8");
-        assert!(asset.gzip.as_ref().unwrap().len() < 1700);
+        assert!(asset.gzip.as_ref().unwrap().len() < 1750);
     }
 
     #[test]
