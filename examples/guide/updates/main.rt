@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: MIT
+
+//! GUIDE.md after step 5.
+
+#![dialect(Rust)]
+#![never_panics]
+
+use std::net::SocketAddr;
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use axum::http::{HeaderMap, Response};
+use axum::{Form, FromForm, HttpError, IntoResponse, Mutex, Path, ServeConfig, State};
+use web::{is_fragment, redirect, Assets, Html, Page, Site};
+
+#[derive(Clone)]
+struct Task {
+    title: String,
+    done: bool,
+}
+
+fn task_item(list: &mut Html, id: usize, task: &Task) {
+    let toggle = format!("/tasks/{id}/toggle");
+    list.element("li", &[("class", if task.done { "done" } else { "open" })], |item| {
+        item.element_text("span", &[], &task.title);
+        item.element("form", &[("method", "post"), ("action", toggle.as_str()), ("data-target", "#tasks"), ("data-swap", "outer")], |form| {
+            form.element_text("button", &[], if task.done { "Reopen" } else { "Done" });
+        });
+    });
+}
+
+#[derive(Clone)]
+struct App {
+    tasks: Arc<Mutex<Vec<Task>>>,
+    assets: Arc<Assets>,
+    head: Html,
+}
+
+fn task_list(tasks: &[Task]) -> Html {
+    let mut out = Html::new();
+    out.element("section", &[("id", "tasks")], |section| {
+        section.element("ul", &[], |list| {
+            for (id, task) in tasks.iter().enumerate() {
+                task_item(list, id, task);
+            }
+        });
+    });
+    out
+}
+
+impl Site for App {}
+
+web::routes! { App {
+    /// The list
+    GET "/" public => home,
+    /// Add a task
+    POST "/tasks" public => add,
+    /// Mark a task as done, or open it again
+    POST "/tasks/{id}/toggle" public => toggle,
+    /// The scripts
+    GET "/assets/{file}" public => asset,
+} }
+
+#[derive(FromForm)]
+struct NewTask {
+    title: String,
+}
+
+fn add(State(app): State<App>, headers: HeaderMap, Form(new): Form<NewTask>) -> Result<Response, HttpError> {
+    let title = new.title.trim();
+    if title.is_empty() || title.len() > 200 {
+        return Err(HttpError::bad_request("a title is 1 to 200 characters"));
+    }
+    app.tasks.lock().push(Task { title: title.to_string(), done: false });
+    Ok(changed(&app, &headers))
+}
+
+fn asset(State(app): State<App>, Path(file): Path<String>, headers: HeaderMap) -> Response {
+    app.assets.respond(&file, &headers)
+}
+
+fn changed(app: &App, headers: &HeaderMap) -> Response {
+    if is_fragment(headers) {
+        Page(task_list(&app.tasks.lock())).into_response()
+    } else {
+        redirect("/")
+    }
+}
+
+fn toggle(State(app): State<App>, headers: HeaderMap, Path(id): Path<usize>) -> Response {
+    if let Some(task) = app.tasks.lock().get_mut(id) {
+        task.done = !task.done;
+    }
+    changed(&app, &headers)
+}
+
+fn home(State(app): State<App>) -> Page {
+    let mut page = Html::new();
+    page.doctype().element("html", &[("lang", "en")], |html| {
+        html.element("head", &[], |head| {
+            head.element_text("title", &[], "Tasks");
+            head.append(&app.head);
+        });
+        html.element("body", &[("data-boost", "")], |body| {
+            body.element_text("h1", &[], "Tasks");
+            body.element("form", &[("method", "post"), ("action", "/tasks"), ("data-target", "#tasks"), ("data-swap", "outer")], |form| {
+                form.void("input", &[("name", "title"), ("placeholder", "New task"), ("required", "")]);
+                form.element_text("button", &[], "Add");
+            });
+            body.append(&task_list(&app.tasks.lock()));
+        });
+    });
+    Page(page)
+}
+
+fn app() -> App {
+    let mut assets = Assets::new("/assets");
+    assets.add_runtime();
+    let mut head = Html::new();
+    if let Some(tag) = assets.script("rattle.js") {
+        head.append(&tag);
+    }
+    App { tasks: Arc::new(Mutex::new(Vec::new())), assets: Arc::new(assets), head }
+}
+
+fn main() -> ExitCode {
+    let app = app();
+    axum::exit(axum::run(app, SocketAddr::from(([127, 0, 0, 1], 3000)), ServeConfig::new()))
+}
+
+#[cfg(test)]
+mod tests;

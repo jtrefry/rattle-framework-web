@@ -6,7 +6,7 @@ This guide builds a task list with sign-in, one step at a time. It is written fo
 
 **Why it is in small steps.** Each step adds one idea and ends with a check, so you know that it works before you go on.
 
-The finished app is in [`examples/tasks`](examples/tasks/main.rt). CI builds it on every change, so if this guide and the finished app disagree, the app is right. Please tell us about the difference.
+The finished app is in [`examples/tasks`](examples/tasks/main.rt), and the app after steps 1, 4 and 5 is in [`examples/guide`](examples/guide). CI builds and tests them on every change, and checks that every piece of Rattle code in this guide is in one of them.
 
 | Step | What you add |
 |---|---|

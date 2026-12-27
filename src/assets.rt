@@ -312,6 +312,27 @@ mod tests {
     }
 
     #[test]
+    fn a_live_file_is_read_again_each_time() {
+        let dir = std::env::temp_dir().join(format!("rattle-web-live-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("site.js"), b"one()").unwrap();
+        let assets = Assets::load_live("/assets", &dir).unwrap();
+        let ask = || assets.respond_plain("site.js", "max-age=60", &HeaderMap::new());
+        assert_eq!(assets.path("site.js").as_deref(), Some("/site.js"));
+        assert_eq!(ask().body(), b"one()");
+        fs::write(dir.join("site.js"), b"two()").unwrap();
+        let changed = ask();
+        assert_eq!((changed.status(), changed.body()), (StatusCode::OK, b"two()".as_slice()));
+        assert_eq!(changed.headers().get("cache-control"), Some("no-cache"));
+        assert_eq!(changed.headers().get("content-type"), Some("text/javascript; charset=utf-8"));
+        // A file that came later is not served, and one that is gone is as it was.
+        fs::write(dir.join("new.js"), b"x").unwrap();
+        assert_eq!(assets.respond_plain("new.js", "no-cache", &HeaderMap::new()).status(), StatusCode::NOT_FOUND);
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(ask().body(), b"one()");
+    }
+
+    #[test]
     fn a_plain_name_serves_only_known_files() {
         let mut assets = Assets::new("/assets");
         assets.add("worker.js", b"work()".to_vec());
@@ -363,10 +384,20 @@ mod tests {
             assert_eq!(plain.headers().get("content-encoding"), None, "{refused}");
             assert_eq!(plain.body(), css().as_slice());
         }
+        // `*` stands for every coding that is not named.
+        for (accepts, gzipped) in [("*", true), ("br, *;q=0.5", true), ("*;q=0", false), ("br;q=1, *;q=0", false), ("deflate", false), ("", false)] {
+            let answer = assets.respond(&file, &headers(&[("Accept-Encoding", accepts)]));
+            assert_eq!(answer.headers().get("content-encoding").is_some(), gzipped, "{accepts}");
+        }
+        assert_eq!(packed.headers().get("x-content-type-options"), Some("nosniff"));
         let etag = packed.headers().get("etag").unwrap().to_string();
-        let cached = assets.respond(&file, &headers(&[("If-None-Match", &format!("W/{etag}, \"other\""))]));
-        assert_eq!(cached.status().as_u16(), 304);
-        assert!(cached.body().is_empty());
+        for (known, status) in [
+            (format!("W/{etag}, \"other\""), 304), (etag.clone(), 304), (format!("\"other\", {etag}"), 304), ("*".to_string(), 304),
+            ("\"other\"".to_string(), 200), ("W/\"other\"".to_string(), 200), (etag.trim_matches('"').to_string(), 200),
+        ] {
+            let answer = assets.respond(&file, &headers(&[("If-None-Match", &known)]));
+            assert_eq!((answer.status().as_u16(), answer.body().is_empty()), (status, status == 304), "{known}");
+        }
         assert_eq!(assets.respond("app.css", &HeaderMap::new()).status(), StatusCode::NOT_FOUND);
     }
 
@@ -381,5 +412,55 @@ mod tests {
         assert!(assets.path("site.js").unwrap().starts_with("/static/site."));
         assert_eq!(assets.path(".hidden"), None);
         assert_eq!(assets.path("nested"), None);
+    }
+
+    /// A browser runs no script and applies no style that says it is something
+    /// else, because of `nosniff`.
+    #[test]
+    fn each_kind_of_file_says_what_it_is() {
+        for (kind, names) in [
+            ("text/css; charset=utf-8", &["a.css"][..]),
+            ("text/javascript; charset=utf-8", &["a.js", "a.mjs"]),
+            ("text/html; charset=utf-8", &["a.html"]),
+            ("application/json", &["a.json", "a.js.map"]),
+            ("image/svg+xml", &["a.svg"]),
+            ("text/plain; charset=utf-8", &["a.txt"]),
+            ("application/xml", &["a.xml"]),
+            ("application/wasm", &["a.wasm"]),
+            ("image/x-icon", &["a.ico"]),
+            ("image/png", &["a.png"]),
+            ("image/jpeg", &["a.jpg", "a.jpeg"]),
+            ("image/gif", &["a.gif"]),
+            ("image/webp", &["a.webp"]),
+            ("image/avif", &["a.avif"]),
+            ("audio/mpeg", &["a.mp3"]),
+            ("audio/mp4", &["a.m4a"]),
+            ("audio/ogg", &["a.ogg", "a.opus"]),
+            ("audio/wav", &["a.wav"]),
+            ("video/mp4", &["a.mp4"]),
+            ("video/webm", &["a.webm"]),
+            ("font/woff", &["a.woff"]),
+            ("font/woff2", &["a.woff2"]),
+            ("application/octet-stream", &["a", "a.exe"]),
+        ] {
+            for name in names {
+                let mut assets = Assets::new("/assets");
+                assets.add(name, vec![b'x'; 2000]);
+                let answer = assets.respond_plain(name, "no-cache", &headers(&[("Accept-Encoding", "gzip")]));
+                assert_eq!(answer.headers().get("content-type"), Some(kind), "{name}");
+                // Text gets smaller. Pictures, sound and fonts are packed already.
+                let text = kind.starts_with("text/") || ["application/json", "image/svg+xml", "application/xml", "application/wasm", "image/x-icon"].contains(&kind);
+                assert_eq!(answer.headers().get("content-encoding").is_some(), text, "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn adding_a_name_again_replaces_the_file() {
+        let mut assets = assets();
+        assets.add("app.css", b"new".to_vec());
+        assert_eq!(assets.respond_plain("app.css", "no-cache", &HeaderMap::new()).body(), b"new");
+        let file = assets.path("app.css").unwrap().rsplit('/').next().unwrap().to_string();
+        assert_eq!(assets.respond(&file, &HeaderMap::new()).body(), b"new");
     }
 }

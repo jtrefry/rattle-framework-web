@@ -83,3 +83,50 @@ rattle_test(
     crate = ":tasks",
     proved = False,
 )
+
+# The app of GUIDE.md after steps 1, 4 and 5. Steps 6 and 7 are in `tasks`.
+[
+    rattle_binary(
+        name = "guide_" + step,
+        const_eval = True,
+        root = "examples/guide/" + step + "/main.rt",
+        srcs = [
+            "examples/guide/" + step + "/main.rt",
+            "examples/guide/" + step + "/tests.rt",
+        ],
+        unproved_tests = ["tests"],
+        deps = DEPS + [":web"],
+    )
+    for step in [
+        "start",
+        "forms",
+        "updates",
+    ]
+]
+
+[
+    rattle_test(
+        name = "guide_" + step + "_test",
+        const_eval = True,
+        size = "small",
+        crate = ":guide_" + step,
+        proved = False,
+    )
+    for step in [
+        "start",
+        "forms",
+        "updates",
+    ]
+]
+
+# The samples in docs/reference.md.
+rattle_binary(
+    name = "reference",
+    const_eval = True,
+    root = "examples/reference.rt",
+    srcs = ["examples/reference.rt"],
+    deps = DEPS + [
+        ":web",
+        "@rattle_framework_session//:session",
+    ],
+)

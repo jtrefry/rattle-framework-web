@@ -86,6 +86,7 @@ mod tests {
         App.answer(&mut Call::over(request, wire));
         let sent = String::from_utf8(sent.written()).unwrap();
         assert!(sent.contains("X-Frame-Options: DENY\r\n") && sent.contains("Content-Security-Policy: "));
+        assert!(sent.contains("Content-Type: text/html; charset=utf-8\r\n"), "{sent}");
         assert!(sent.ends_with("\r\n\r\n8\r\n<p>0</p>\r\n8\r\n<p>1</p>\r\n8\r\n<p>2</p>\r\n0\r\n\r\n"), "{sent}");
     }
 }

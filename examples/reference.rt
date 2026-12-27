@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: MIT
+
+//! The samples in docs/reference.md, with what they leave out around them.
+
+#![dialect(Rust)]
+#![never_panics]
+
+/// A page, a component and a file.
+pub mod list {
+    use std::sync::Arc;
+
+    use axum::http::{HeaderMap, Response};
+    use axum::{Path, State};
+    use web::{Assets, Html, Page, Site};
+
+    pub struct Task {
+        title: String,
+        link: String,
+    }
+
+    #[derive(Clone)]
+    pub struct App {
+        pub css: String,
+        pub assets: Arc<Assets>,
+        pub db: Db,
+    }
+
+    /// This stands for a database.
+    #[derive(Clone)]
+    pub struct Db {}
+
+    impl Db {
+        fn tasks(&self) -> Vec<Task> {
+            vec![Task { title: "Water the ferns".to_string(), link: "/ferns".to_string() }]
+        }
+    }
+
+    fn task_row(page: &mut Html, task: &Task) {
+        page.element("li", &[("class", "task")], |li| {
+            li.element_text("a", &[("href", task.link.as_str())], &task.title);
+        });
+    }
+
+    fn tasks(State(app): State<App>) -> Page {
+        let mut page = Html::new();
+        page.doctype().element("html", &[("lang", "en")], |html| {
+            html.element("head", &[], |head| {
+                head.void("link", &[("rel", "stylesheet"), ("href", app.css.as_str())]);
+            });
+            html.element("ul", &[], |ul| {
+                for task in app.db.tasks() {
+                    task_row(ul, &task);
+                }
+            });
+        });
+        Page(page)
+    }
+
+    fn asset(State(app): State<App>, Path(file): Path<String>, headers: HeaderMap) -> Response {
+        app.assets.respond(&file, &headers)
+    }
+
+    impl Site for App {}
+
+    web::routes! { App {
+        /// The list
+        GET "/" public => tasks,
+        GET "/assets/{file}" public => asset,
+    } }
+}
+
+/// A form that signs somebody in.
+pub mod login {
+    use axum::http::Response;
+    use axum::{with, Cookies, Form, FromForm, HttpError, State, With};
+    use session::Sessions;
+    use web::{redirect, Html, Page, Site};
+
+    #[derive(Clone)]
+    pub struct App {
+        pub users: Users,
+        pub sessions: Sessions,
+    }
+
+    pub struct User {
+        id: String,
+    }
+
+    /// This stands for a table of users with passwords.
+    #[derive(Clone)]
+    pub struct Users {}
+
+    impl Users {
+        fn check(&self, email: &str, password: &str) -> Option<User> {
+            (email == "ana@example.com" && password == "of the example").then(|| User { id: "ana".to_string() })
+        }
+    }
+
+    impl Site for App {}
+
+    #[derive(FromForm)]
+    struct Login {
+        email: String,
+        password: String,
+        remember: bool,
+    }
+
+    fn login(State(app): State<App>, Form(login): Form<Login>) -> Result<With<Response>, HttpError> {
+        let Some(user) = app.users.check(&login.email, &login.password) else {
+            return Err(HttpError::unauthorized("wrong email or password"));
+        };
+        Ok(with(redirect("/")).cookie(app.sessions.start(&user.id)))
+    }
+
+    fn home(State(app): State<App>, cookies: Cookies) -> Page {
+        let user = app.sessions.read(&cookies);
+        // ...
+        let mut page = Html::new();
+        page.text(user.as_deref().unwrap_or("nobody"));
+        Page(page)
+    }
+
+    web::routes! { App {
+        GET "/" public => home,
+        POST "/login" public => login,
+    } }
+}
+
+fn main() {
+    let list = list::App { css: String::new(), assets: std::sync::Arc::new(web::Assets::new("/assets")), db: list::Db {} };
+    base::print(&format!("{} routes\n", axum::api::<list::App>().operations.len()));
+    if let Ok(sessions) = session::Sessions::new(&[7; 32]) {
+        let login = login::App { users: login::Users {}, sessions };
+        base::print(&format!("{}\n", ask(&list) == 200 && ask(&login) == 200));
+    }
+}
+
+fn ask<A: axum::Service>(app: &A) -> u16 {
+    use axum::http::{HeaderMap, Method, Request, Uri, Version};
+    let Ok(uri) = Uri::parse("/") else { return 0 };
+    axum::call(app, &Request::new(Method::Get, uri, Version::Http11, HeaderMap::new(), Vec::new())).status().as_u16()
+}
