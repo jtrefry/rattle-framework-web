@@ -353,6 +353,11 @@ mod tests {
         let mut changed = Assets::new("/assets");
         changed.add("app.css", b"body{}".to_vec());
         assert_ne!(changed.path("app.css"), assets.path("app.css"));
+        // Adding a name again replaces the file.
+        let first = changed.path("app.css").unwrap().rsplit('/').next().unwrap().to_string();
+        changed.add("app.css", css());
+        assert_eq!(changed.path("app.css"), assets.path("app.css"));
+        assert_eq!(changed.respond(&first, &HeaderMap::new()).status(), StatusCode::NOT_FOUND);
     }
 
     #[test]
@@ -364,7 +369,9 @@ mod tests {
         assert!(packed.len() < asset.body.len() / 5);
         assert_eq!(gzip::decompress(packed, 1 << 20).unwrap(), css());
         let logo = assets.path("logo.png").unwrap().rsplit('/').next().unwrap().to_string();
-        assert!(assets.get(&logo).unwrap().gzip.is_none());
+        let logo = assets.get(&logo).unwrap();
+        assert!(logo.gzip.is_none());
+        assert_eq!(logo.into_response().headers().get("content-type"), Some("image/png"));
     }
 
     #[test]
@@ -389,6 +396,8 @@ mod tests {
             let answer = assets.respond(&file, &headers(&[("Accept-Encoding", accepts)]));
             assert_eq!(answer.headers().get("content-encoding").is_some(), gzipped, "{accepts}");
         }
+        // A client that says nothing gets the file as it is.
+        assert_eq!(assets.respond(&file, &HeaderMap::new()).headers().get("content-encoding"), None);
         assert_eq!(packed.headers().get("x-content-type-options"), Some("nosniff"));
         let etag = packed.headers().get("etag").unwrap().to_string();
         for (known, status) in [
