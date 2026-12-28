@@ -1,8 +1,8 @@
-# Rattle Web
+# rattle-framework-web
 
 > A web framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. Server-rendered pages, forms, and JSON routes, with sessions, passkeys, WebSockets, and a generated TypeScript client in libraries that you add. A route without a sign-in check, or code that could panic, does not build.
 
-Use Rattle Web for websites and web apps. For a JSON API with API keys, use Rattle API: https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/llms.txt
+Use rattle-framework-web for websites and web apps. For a JSON API with API keys, use Rattle API: https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/llms.txt
 
 ## Start an app
 
@@ -50,4 +50,4 @@ Then read `my-app/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 - [rattle-framework-websocket](https://raw.githubusercontent.com/jtrefry/rattle-framework-websocket/main/README.md): live messages
 - [rattle-framework-typescript](https://raw.githubusercontent.com/jtrefry/rattle-framework-typescript/main/README.md): a typed client for the browser
 - [rattle-framework-rate-limit](https://raw.githubusercontent.com/jtrefry/rattle-framework-rate-limit/main/README.md): a limit on how often somebody may call
-- [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built on Rattle Web
+- [Rattle Trail](https://github.com/jtrefry/rattle-trail): a multiplayer game built on rattle-framework-web
