@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle Web: Your AI writes the web app. The compiler checks its work. The picture is of Auroraborn, a green rattlesnake under the northern lights.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="rattle-framework-web: Your AI writes the web app. The compiler checks its work. The picture is of Auroraborn, a green rattlesnake under the northern lights.">
 </p>
 
-<h1 align="center">Rattle Web</h1>
+<h1 align="center">rattle-framework-web</h1>
 
 <p align="center">
   <b>Your AI writes the web app. The compiler checks its work.</b><br>
@@ -17,7 +17,7 @@
 
 ## The design
 
-Rattle Web is a framework for websites and web apps. Your server builds each page as HTML and sends it to the browser. You write one function for each page, and list all the routes in one table. Pages work without JavaScript, and you can add it where you need it.
+rattle-framework-web is a framework for websites and web apps. Your server builds each page as HTML and sends it to the browser. You write one function for each page, and list all the routes in one table. Pages work without JavaScript, and you can add it where you need it.
 
 It is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. Rattle looks like Rust, and its compiler can prove things about your code.
 
@@ -92,7 +92,7 @@ If you remove the word `public`, the app no longer builds, because `hello` does 
 | Escaping what a user typed | It is always escaped, unless you call `Html::trusted` |
 | Blocking forms on other websites that submit to yours (CSRF) | They get `403`. You do not need to add tokens to your forms |
 | Security headers | They are on every page, including a strict Content Security Policy |
-| Safe cookies | Session cookies are signed, expire, and cannot be read by scripts |
+| Safe cookies | Signed session cookies are [rattle-framework-session](https://github.com/jtrefry/rattle-framework-session). They expire, and scripts cannot read them |
 | Keeping the browser code up to date with the server | A TypeScript client can be generated from your routes |
 
 ## What is included
@@ -137,7 +137,7 @@ Then follow [the guide](GUIDE.md), which builds a task list with sign-in step by
 Give this to Claude Code, Cursor, or another coding agent on the same machine:
 
 ```text
-Build me [your idea] with Rattle Web, on this x86-64 Linux machine. First read
+Build me [your idea] with rattle-framework-web, on this x86-64 Linux machine. First read
 https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/llms.txt and the
 guide that it links to, and start the app with the script named there. Keep
 #![never_panics] at the top. When the build refuses something, fix the code,

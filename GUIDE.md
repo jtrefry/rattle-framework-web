@@ -1,4 +1,4 @@
-# Build a task list with Rattle Web
+# Build a task list with rattle-framework-web
 
 This guide builds a task list with sign-in, one step at a time. It is written for people and for AI agents.
 
@@ -118,7 +118,7 @@ When you add a field to `App` in a later step, give it a value in the function `
 
 **`web::routes!` is the list of all routes.** The comment above a route says what it is for. The macro also adds two protections. Every response gets security headers, such as a strict Content Security Policy. And if a page on another website tries to submit a form to your app, it gets a `403` error, so your forms do not need hidden tokens.
 
-Every route must be marked `public`, or its function must start with a signed-in user, which is part of step 8. Otherwise the app does not build.
+Every route must be marked `public`, or its function must start with a signed-in user, which is part of step 6. Otherwise the app does not build.
 
 **Check:** `bazel test //...` passes. Run `bazel run //:tasks` and then `curl -i http://127.0.0.1:3000/`. You see `200`, a `Content-Security-Policy` header, and the page.
 
