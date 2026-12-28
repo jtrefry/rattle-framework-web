@@ -1,27 +1,31 @@
-# Build a task list with rattle-framework-web
+# How do I build a task list with rattle-framework-web?
 
 This guide builds a task list with sign-in, one step at a time. It is written for people and for AI agents.
 
-**How it works.** The app keeps its tasks in memory and builds the page on the server. When someone adds a task, the browser sends a form, the server checks it, and then sends the new list. This works without JavaScript. Later steps add faster updates, sign-in, and code that runs in the browser.
+## How does the app work?
 
-**Why it is in small steps.** Each step adds one idea and ends with a check, so you know that it works before you go on.
+The app keeps its tasks in memory and builds the page on the server. When someone adds a task, the browser sends a form, the server checks it, and then sends the new list. This works without JavaScript. Later steps add faster updates, sign-in, and code that runs in the browser.
 
-The finished app is in [`examples/tasks`](examples/tasks/main.rt), and the app after steps 1, 4 and 5 is in [`examples/guide`](examples/guide). CI builds and tests them on every change, and checks that every piece of Rattle code in this guide is in one of them.
+## Why is the guide in small steps?
+
+Each step adds one idea and ends with a check, so you know that it works before you go on.
+
+The finished app is in [`examples/tasks`](examples/tasks/main.rt), and the app after steps 1, 4, and 5 is in [`examples/guide`](examples/guide). CI builds and tests them on every change, and checks that every piece of Rattle code in this guide is in one of them.
 
 | Step | What you add |
 |---|---|
-| [0](#0-set-up) | A new app |
-| [1](#1-a-page) | A page and a test |
-| [2](#2-code-that-never-panics) | A list item, and the proof that your code cannot crash |
-| [3](#3-state-and-a-list) | A list of tasks |
-| [4](#4-forms) | A form to add a task |
-| [5](#5-updates-without-reloads) | Updates without reloading the page |
-| [6](#6-sign-in-with-sessions) | Sign-in |
-| [7](#7-code-that-runs-in-the-browser) | A small chart that runs in the browser |
-| [8](#8-a-typescript-client-for-larger-apps) | A TypeScript client, for apps with a lot of browser code |
-| [9](#9-run-it-in-production) | What you need in production |
+| [0](#0-how-do-i-set-up) | A new app |
+| [1](#1-how-do-i-add-a-page) | A page and a test |
+| [2](#2-how-do-i-keep-the-code-from-panicking) | A list item, and the proof that your code cannot crash |
+| [3](#3-where-does-the-list-of-tasks-live) | A list of tasks |
+| [4](#4-how-do-i-add-a-form) | A form to add a task |
+| [5](#5-why-is-there-a-script) | Updates without reloading the page |
+| [6](#6-how-does-sign-in-work) | Sign-in |
+| [7](#7-when-do-i-write-javascript) | A small chart that runs in the browser |
+| [8](#8-when-do-i-generate-a-typescript-client) | A TypeScript client, for apps with a lot of browser code |
+| [9](#9-what-do-i-need-in-production) | What you need in production |
 
-## 0. Set up
+## 0. How do I set up?
 
 You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. This creates a folder with a small site that already works, and downloads the compiler and the libraries:
 
@@ -34,9 +38,9 @@ bazel test //...
 
 The first build takes 10 minutes or more, because it also checks the proofs of Rattle's own library. Later builds are much faster. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) explains what is in the folder.
 
-**Check:** the test passes.
+Check that the test passes.
 
-## 1. A page
+## 1. How do I add a page?
 
 Put this in `src/main.rt`:
 
@@ -114,15 +118,19 @@ fn the_page_has_a_heading() {
 
 When you add a field to `App` in a later step, give it a value in the function `app()` too.
 
-**`Html` builds the page, and `Page` sends it.** `Html` escapes all text and all attribute values. It also removes attributes that run scripts, such as `onclick`, and replaces unsafe links with `about:invalid`. The only way to add HTML that is not escaped is `Html::trusted`. When you review an app, search the code for that name. Never put anything from a request inside a `script` or `style` element, because escaping does not work there.
+### How does Html build a page?
 
-**`web::routes!` is the list of all routes.** The comment above a route says what it is for. The macro also adds two protections. Every response gets security headers, such as a strict Content Security Policy. And if a page on another website tries to submit a form to your app, it gets a `403` error, so your forms do not need hidden tokens.
+`Html` builds the page, and `Page` sends it. `Html` escapes all text and all attribute values. It also removes attributes that run scripts, such as `onclick`, and replaces unsafe links with `about:invalid`. The only way to add HTML that is not escaped is `Html::trusted`. When you review an app, search the code for that name. Never put anything from a request inside a `script` or `style` element, because escaping does not work there.
+
+### What does web::routes! do?
+
+`web::routes!` is the list of all routes. The comment above a route says what it is for. The macro also adds two protections. Every response gets security headers, such as a strict Content Security Policy. And if a page on another website tries to submit a form to your app, it gets a `403` error, so your forms do not need hidden tokens.
 
 Every route must be marked `public`, or its function must start with a signed-in user, which is part of step 6. Otherwise the app does not build.
 
-**Check:** `bazel test //...` passes. Run `bazel run //:tasks` and then `curl -i http://127.0.0.1:3000/`. You see `200`, a `Content-Security-Policy` header, and the page.
+Check that `bazel test //...` passes. Run `bazel run //:tasks` and then `curl -i http://127.0.0.1:3000/`. You see `200`, a `Content-Security-Policy` header, and the page.
 
-## 2. Code that never panics
+## 2. How do I keep the code from panicking?
 
 A panic is a crash caused by a coding mistake. In Rattle it stops the whole program, so one mistake in one handler would take the site down for everyone. With `#![never_panics]` at the top of the file, the compiler proves that this cannot happen anywhere in your app.
 
@@ -148,9 +156,9 @@ fn task_item(list: &mut Html, id: usize, task: &Task) {
 
 If the build says "`task_item` has goals that its tactic doesn't prove", something on the line that it names could panic. [This table](docs/reference.md#apps-that-never-panic) lists the usual causes and what to write instead, such as `get` instead of an index.
 
-**Check:** `bazel build //:tasks` passes. Then add `let _ = task.title.as_bytes()[999];` to `task_item`. The build fails. Remove the line again.
+Check that `bazel build //:tasks` passes. Then add `let _ = task.title.as_bytes()[999];` to `task_item`. The build fails. Remove the line again.
 
-## 3. State and a list
+## 3. Where does the list of tasks live?
 
 Data that all requests share is in `App`. Each handler gets a copy of `App` through `State`, so put anything large in an `Arc`, and anything that changes in an `Arc<Mutex<...>>`. Use `axum::Mutex`, whose `lock()` cannot fail:
 
@@ -177,7 +185,7 @@ In `home`, add the list with `body.append(&task_list(&app.tasks.lock()))`.
 
 This keeps the tasks in memory, so they are gone when the program stops. A real app would save them with [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store), in files or in PostgreSQL.
 
-## 4. Forms
+## 4. How do I add a form?
 
 Describe what the form sends with a struct that derives `FromForm`, and take it as a `Form` argument:
 
@@ -240,9 +248,9 @@ fn another_site_cannot_add_one() {
 }
 ```
 
-**Check:** both tests pass, and you can add tasks in a browser with JavaScript turned off. The tests of the finished app are in [`examples/tasks/tests.rt`](examples/tasks/tests.rt).
+Check that both tests pass, and that you can add tasks in a browser with JavaScript turned off. The tests of the finished app are in [`examples/tasks/tests.rt`](examples/tasks/tests.rt).
 
-## 5. Updates without reloads
+## 5. Why is there a script?
 
 So far, every click loads the whole page again. The framework has a small script, `rattle.js`, that replaces only the part of the page that changed. You control it with attributes in your HTML, so you do not write any JavaScript yourself.
 
@@ -285,9 +293,9 @@ Add the argument `headers: HeaderMap` to `add`, and return `Ok(changed(&app, &he
 
 You can also put `("data-boost", "")` on `<body>`. Links within your site then load faster, because only the content of the page is replaced. [The reference](docs/reference.md#the-browser-script) lists all the attributes.
 
-**Check:** adding a task and marking it as done no longer reload the page. Both still work with JavaScript turned off.
+Check that adding a task and marking it as done no longer reload the page. Both still work with JavaScript turned off.
 
-## 6. Sign-in with sessions
+## 6. How does sign-in work?
 
 A session remembers who is signed in. The server sends the browser a signed cookie that contains a short value, such as a user name. It cannot be changed without the server's key, so the server does not have to store anything.
 
@@ -325,9 +333,9 @@ fn home(State(app): State<App>, cookies: Cookies) -> Page {
 
 Never write the key in your source code. The example reads it from the environment variable `TASKS_SESSION_KEY`, and does not start without it.
 
-**Check:** run `TASKS_SESSION_KEY=$(openssl rand -hex 32) bazel run //:tasks` and sign in. This works on `http://127.0.0.1` in Chrome and Firefox. Everywhere else you need HTTPS, because the browser sends the cookie only over secure connections.
+To check this step, run `TASKS_SESSION_KEY=$(openssl rand -hex 32) bazel run //:tasks` and sign in. This works on `http://127.0.0.1` in Chrome and Firefox. Everywhere else you need HTTPS, because the browser sends the cookie only over secure connections.
 
-## 7. Code that runs in the browser
+## 7. When do I write JavaScript?
 
 Sometimes you need real JavaScript, for example for a chart. Write it as a web component, which is a standard way to define your own HTML element. This is sometimes called an island, because it is a small interactive part in a page that is otherwise plain HTML.
 
@@ -366,15 +374,17 @@ Load the folder of scripts with `Assets::load_dir("/assets", FilePath::new("asse
 For security, the browser follows two rules in these pages:
 
 - **Scripts must come from your own site.** If you use someone else's component, copy it into your assets folder.
-- **Scripts cannot insert HTML text.** Use `createElement`, `textContent` and `replaceChildren` instead of `innerHTML`.
+- **Scripts cannot insert HTML text.** Use `createElement`, `textContent`, and `replaceChildren` instead of `innerHTML`.
 
-## 8. A TypeScript client for larger apps
+## 8. When do I generate a TypeScript client?
 
 An app with a lot of browser code, such as a game or an editor, usually exchanges JSON with the server. You can describe each message once, as a Rattle type, and generate the browser's half from it. Then the two can never disagree.
 
 [`examples/typed`](examples/typed/main.rt) is a complete example. The game [Rattle Trail](https://github.com/jtrefry/rattle-trail) is built this way.
 
-**First, say who is calling.** Implement `Accounts` for your app. A function that starts with `SignedIn` then runs only for people who are signed in:
+### How does the server know who is calling?
+
+Implement `Accounts` for your app. A function that starts with `SignedIn` then runs only for people who are signed in:
 
 ```rust
 use axum::{Cookies, HttpError, Json, State};
@@ -390,7 +400,9 @@ impl Accounts for App {
 }
 ```
 
-**Then describe your messages.** Write the comment for a type below the `#[derive]` line. The comments are copied into the TypeScript file:
+### How do I describe the messages?
+
+Write the comment for a type below the `#[derive]` line. The comments are copied into the TypeScript file:
 
 ```rust
 #[derive(Clone, FromJson, ToJson, Schema)]
@@ -417,7 +429,9 @@ web::routes! { App {
 } }
 ```
 
-**Then generate the client.** Add the library with `app.py add typescript`. In `main`, before the server starts:
+### How do I generate the client?
+
+Add the library with `app.py add typescript`. In `main`, before the server starts:
 
 ```rust
 if axum::argument(1).as_deref() == Some("typescript") {
@@ -438,24 +452,24 @@ If a route has values in its path or query, they come last: `api("GET /lists/{li
 
 TypeScript checks the route, its values, the body, and how you use the answer. In the browser, each answer is checked again when it arrives. If the server refuses a request, you get an `ApiError` with the server's message, which you can show to the user.
 
-**Live messages** work in the same way, with [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket). Describe both directions with enums that derive `Schema`, and take a `WebSocketUpgrade<ToServer, ToBrowser>` argument. In the browser, call `connect("/ws", hear)`.
+Live messages work in the same way, with [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket). Describe both directions with enums that derive `Schema`, and take a `WebSocketUpgrade<ToServer, ToBrowser>` argument. In the browser, call `connect("/ws", hear)`.
 
-**Check:** in CI, generate the client again and run `git diff --exit-code src/api.ts`. Then run `tsc` with `strict`. If someone changes only the server or only the browser code, the build now fails.
+In CI, generate the client again and run `git diff --exit-code src/api.ts`. Then run `tsc` with `strict`. If someone changes only the server or only the browser code, the build now fails.
 
-## 9. Run it in production
+## 9. What do I need in production?
 
-- **HTTPS:** Rattle does not support TLS yet. Put a proxy in front of your app, such as Caddy, nginx or a cloud load balancer. Let the app listen on `127.0.0.1` or on a private network only.
+- **HTTPS:** Rattle does not support TLS yet. Put a proxy in front of your app, such as Caddy, nginx, or a cloud load balancer. Let the app listen on `127.0.0.1` or on a private network only.
 - **Keys:** read `TASKS_SESSION_KEY` from a secret store.
 - **Restarts:** your code cannot panic, but the program still stops if it runs out of memory. Use something that restarts it, such as systemd with `Restart=always`, or a container platform.
 - **Data:** save your data with [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store). This example keeps it in memory.
 
-## Rules for AI agents
+## What rules should an AI agent follow?
 
 - Keep `#![never_panics]`. If the compiler cannot prove a function, use [this table](docs/reference.md#apps-that-never-panic) to fix it.
 - Never call `Html::trusted` with anything that a user can influence.
-- Take data from requests with `Form`, `Json`, `Path` and `Query`.
+- Take data from requests with `Form`, `Json`, `Path`, and `Query`.
 - Before you write a feature, check [the list of features](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md). If there is a library for it, add that.
 - Find out who is calling from `SignedIn`, never from the body or the path. Mark a route `public` only if strangers may use it.
 - Describe JSON with your own types that derive `Schema`, not with `Value`. Never edit the generated client, and do not write your own `fetch` calls next to it.
-- Use POST, PUT or DELETE for every route that changes something, never GET.
+- Use POST, PUT, or DELETE for every route that changes something, never GET.
 - Run the check of each step before you go on.

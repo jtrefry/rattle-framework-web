@@ -10,18 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#what-is-rattle-framework-web">What is rattle-framework-web?</a> · <a href="#what-does-a-complete-app-look-like">A complete app</a> · <a href="#how-do-i-start-my-own-app">Start your own</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
 
-## The design
+## What is rattle-framework-web?
 
-rattle-framework-web is a framework for websites and web apps. Your server builds each page as HTML and sends it to the browser. You write one function for each page, and list all the routes in one table. Pages work without JavaScript, and you can add it where you need it.
+rattle-framework-web is a framework for websites and web apps. Your server builds each page as HTML and sends it to the browser. You write one function for each page, and you list all the routes in one table. Pages work without JavaScript, and you can add JavaScript where you need it.
 
-It is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. Rattle looks like Rust, and its compiler can prove things about your code.
+The library is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. Rattle looks like Rust, and its compiler can prove things about your code.
 
-## Why it is built this way
+## Why is it built this way?
 
 AI can write a web app in minutes. Then someone has to read all of it to find the one route that does not check who is calling, or the one line that can crash the server. People miss those things.
 
@@ -33,9 +33,9 @@ This framework lets the compiler and the framework itself take care of them:
 
 When the build fails, your agent reads the error, fixes the code, and tries again. You can spend your review on what the app does.
 
-Building a JSON API for other programs? Use [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api). Both frameworks use the same small libraries, and one app can use both.
+If you are building a JSON API for other programs, use [rattle-framework-api](https://github.com/jtrefry/rattle-framework-api). Both frameworks use the same small libraries, and one app can use both.
 
-## A complete app
+## What does a complete app look like?
 
 This app has one page, which greets the visitor by name.
 
@@ -78,11 +78,11 @@ fn main() -> ExitCode {
 }
 ```
 
-CI builds this program on every change. If you open `/hello/<script>`, you see the text `<script>`, and no script runs. The page also has security headers, and the server has a log, size limits, timeouts and a clean shutdown.
+CI builds this program on every change. If you open `/hello/<script>`, you see the text `<script>`, and no script runs. The page also has security headers, and the server has a log, size limits, timeouts, and a clean shutdown.
 
 If you remove the word `public`, the app no longer builds, because `hello` does not check who is calling. The error mentions `StartsWithCaller`.
 
-## What the framework takes care of
+## What does the framework take care of?
 
 | Easy to forget | What happens here |
 |---|---|
@@ -95,20 +95,20 @@ If you remove the word `public`, the app no longer builds, because `hello` does 
 | Safe cookies | Signed session cookies are [rattle-framework-session](https://github.com/jtrefry/rattle-framework-session). They expire, and scripts cannot read them |
 | Keeping the browser code up to date with the server | A TypeScript client can be generated from your routes |
 
-## What is included
+## What is included?
 
 - **Pages** that are sent all at once, or in parts so that the first part shows sooner
 - **Updates without reloading the page,** by adding attributes to your HTML. The script for this is about 1.7 KB, and pages work without it
-- **Forms, cookies and JSON,** checked against your types
+- **Forms, cookies, and JSON,** checked against your types
 - **Interactive parts** for anything that needs its own JavaScript, as standard web components
-- **CSS, images and scripts,** compressed once and cached by the browser
+- **CSS, images, and scripts,** compressed once and cached by the browser
 
 Everything else is a separate library, so your app contains only what it uses:
 
 | You need | Add |
 |---|---|
 | Signed-in users | [rattle-framework-session](https://github.com/jtrefry/rattle-framework-session) |
-| Sign-in with a fingerprint, a face scan or a security key | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) |
+| Sign-in with a fingerprint, a face scan, or a security key | [rattle-framework-passkey](https://github.com/jtrefry/rattle-framework-passkey) |
 | Live updates | [rattle-framework-websocket](https://github.com/jtrefry/rattle-framework-websocket) |
 | A TypeScript client for your own routes | [rattle-framework-typescript](https://github.com/jtrefry/rattle-framework-typescript) |
 | A limit on how many requests someone can make | [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) |
@@ -118,7 +118,7 @@ Everything else is a separate library, so your app contains only what it uses:
 
 [All features](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md) are listed in rattle-framework.
 
-## Start your own
+## How do I start my own app?
 
 You need x86-64 Linux, `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. This creates a small site that already works, with tests:
 
@@ -132,7 +132,7 @@ The first build takes 10 minutes or more, because it also checks the proofs of R
 
 Then follow [the guide](GUIDE.md), which builds a task list with sign-in step by step. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) explains how to add libraries.
 
-### Let an AI agent build it
+### How can an AI agent build it?
 
 Give this to Claude Code, Cursor, or another coding agent on the same machine:
 
@@ -145,7 +145,7 @@ and never remove the check. Mark a route `public` only if a stranger should be
 able to call it, and list those routes for me at the end.
 ```
 
-## Run the example above
+## How do I run the example above?
 
 Put the compiler and the libraries next to each other in one folder:
 
@@ -168,7 +168,7 @@ Then run the example, and open <http://127.0.0.1:3000/hello/you>:
 cd rattle-framework-web && bazel run //:hello
 ```
 
-## See it in a real game
+## Where can I see it in a real game?
 
 [![A hiker on a forest path at a coiled golden rattlesnake, with a red ring that shows how far it can bite.](https://raw.githubusercontent.com/jtrefry/rattle-trail/main/docs/images/trail.jpg)](https://rattletrail.com)
 
@@ -179,7 +179,7 @@ cd rattle-framework-web && bazel run //:hello
 - The game server is a single program of 2.9 MB.
 - In a test with 60 automated players, half of all moves appeared on the player's own screen within 0.4 ms, not counting the network.
 
-## Before you use it in production
+## What should I know before I use it in production?
 
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this framework. Use it to learn and to build prototypes.
 - **Know what the proof covers.** The compiler proves that your code is memory safe and can never panic. It does not prove that the code does the right thing. Escaping and sessions, for example, are tested, not proven. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
@@ -188,15 +188,15 @@ cd rattle-framework-web && bazel run //:hello
 - **Running out of memory** still stops the program, so use something that restarts it.
 - **The server runs on x86-64 Linux only.**
 
-## More
+## Where do I go next?
 
 - [Guide](GUIDE.md): build a task list with sign-in
 - [Reference](docs/reference.md): everything in the framework
 - [rattle-framework](https://github.com/jtrefry/rattle-framework): [the goals](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md), [how the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md), and [every feature you can use today](https://github.com/jtrefry/rattle-framework/blob/main/docs/features.md)
-- [AGENTS.md](AGENTS.md): how to work on the framework itself. Run the tests with `bazel test //...`, `scripts/test_runtime.sh` and `scripts/test_browser.mjs bazel-bin/tasks`
+- [AGENTS.md](AGENTS.md): how to work on the framework itself. Run the tests with `bazel test //...`, `scripts/test_runtime.sh`, and `scripts/test_browser.mjs bazel-bin/tasks`
 
 The snake at the top is Auroraborn, one of the rare ones to be found in [Rattle Trail](https://github.com/jtrefry/rattle-trail).
 
 If you like the idea of a compiler that checks your AI's work, a star helps other people find it.
 
-MIT License. See [LICENSE](LICENSE). An independent project, not affiliated with Anthropic.
+The license is MIT. See [LICENSE](LICENSE). This is an independent project, and it is not affiliated with Anthropic.

@@ -1,10 +1,10 @@
 # rattle-framework-web
 
-> A web framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. Server-rendered pages, forms, and JSON routes, with sessions, passkeys, WebSockets, and a generated TypeScript client in libraries that you add. A route without a sign-in check, or code that could panic, does not build.
+> rattle-framework-web is a web framework for Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. It serves pages, forms, and JSON routes. Sessions, passkeys, WebSockets, and a generated TypeScript client live in libraries that you add. A route without a sign-in check, or code that could panic, does not build.
 
 Use rattle-framework-web for websites and web apps. For a JSON API with API keys, use Rattle API: https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/llms.txt
 
-## Start an app
+## How do I start an app?
 
 On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
 
@@ -15,7 +15,7 @@ python3 rattle-framework/scripts/app.py new my-app --web
 
 Then read `my-app/AGENTS.md`. Add a library with `python3 libs/rattle-framework/scripts/app.py add NAME` in the app's folder, never by hand.
 
-## Rules
+## What rules should I follow?
 
 - Start the root file with `#![dialect(Rust)]` and `#![never_panics]`, as the script does. Never remove `#![never_panics]` or add `proved = False` to get past an error.
 - "`f` has goals that its tactic doesn't prove" means that `f` could panic at the line named. Use `get(i)` for `items[i]`, `saturating_add` or `checked_sub` for `+` and `-`, `checked_div` for `/`, and `?`, `unwrap_or`, or `let else` for `unwrap`.
@@ -29,20 +29,20 @@ Then read `my-app/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 - Write `public` on a route only when strangers may call it.
 - Never call `Html::trusted` on anything a user can influence. A change of state is a POST, PUT, or DELETE, never a GET.
 
-## Docs
+## Where is the documentation?
 
 - [What the whole family can do](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md): look here before you write something yourself
 - [Guide](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/GUIDE.md): build a task list with sign-in, in steps that each end in a check. Start here.
 - [Reference](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/docs/reference.md): the public API, forms, the browser runtime, and which library to add for what
 - [README](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/README.md): what it is, setup, and limits
 
-## Examples
+## Which examples should I read?
 
 - [hello](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/examples/hello/main.rt): the smallest app
 - [tasks](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/examples/tasks/main.rt): pages, forms, sessions, assets, and an island
 - [typed](https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/examples/typed/main.rt): JSON routes for signed-in callers, with a TypeScript client
 
-## Optional
+## Which other libraries can I add?
 
 - [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md): extractors, streams, and the server
 - [rattle-framework-session](https://raw.githubusercontent.com/jtrefry/rattle-framework-session/main/README.md): who is signed in
