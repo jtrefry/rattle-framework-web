@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
@@ -145,7 +145,7 @@ and never remove the check. Mark a route `public` only if a stranger should be
 able to call it, and list those routes for me at the end.
 ```
 
-## Add it to your app
+## How do I add this library to my app?
 
 An app that you start with `--web` already includes this library. Use the steps below when you add rattle-framework-web to an app that does not have it yet. The way you add it depends on how the app was created.
 
