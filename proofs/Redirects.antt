@@ -1,0 +1,22 @@
+-- SPDX-License-Identifier: MIT
+
+from RattleGenerated.Prelude use ThisTarget
+mod Redirects {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattle.core.specs.Lemmas.Auto use with_elements, with_lists
+from Rattle.core.specs.Lemmas.Traits.Listing use all_pass, items
+use Rattle.web.crate.needs {𝓁} as needs
+from Rattle.web.specs use StartsHere, is_visible
+from std.Bool use true
+from std.Logic use inl, inr
+from std.Path use ◌≡◌
+
+pub response-on_this_site-returns : needs.response-on_this_site-returns-goal
+response-on_this_site-returns k =
+    let each = all_pass {test = is_visible} k.all-visible.ensures.value (items k.bytes.ensures.value) grind in
+    elim k.after-if-stays.branch [
+      | inl way ↦
+          let starts : StartsHere k.args.location.now =
+            grind (with_elements, with_lists, k.after-if-len-eq1.branch, way.if-stays.is, k.as_bytes.ensures.same) in
+          inr (grind (way.value-is), (starts, grind (each, way.if-visible.is)))
+      | inr way ↦ inl (grind (way.value-is))
+    ]

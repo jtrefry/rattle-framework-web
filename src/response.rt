@@ -36,13 +36,23 @@ impl IntoResponse for Page {
 /// with one `/`, such as `//evil.test` or `https://evil.test`, goes to `/`,
 /// so a link cannot turn the app into an open redirect.
 pub fn redirect(location: &str) -> Response {
-    let safe = location.starts_with('/')
-        && !location.starts_with("//")
-        && !location.starts_with("/\\")
-        && location.chars().all(|c| !c.is_control());
     let mut response = Response::new(StatusCode::SEE_OTHER, Vec::new());
-    response.set_header("Location", if safe { location } else { "/" });
+    response.set_header("Location", on_this_site(location));
     response
+}
+
+/// `location` if it stays on this site, and `/` if not.
+fn on_this_site(location: &str) -> &str
+    ensures { (result.now ≡ [ 47 ]) ⊎ ((result.now ≡ location.now) × specs.StaysHere location.now) }
+{
+    let stays = match location.as_bytes() {
+        [b'/'] => true,
+        [b'/', next, ..] => *next != b'/' && *next != b'\\',
+        _ => false,
+    };
+    // A browser drops a tab and a line break, and would then see `//`.
+    let visible = location.bytes().all(|byte| -> bool ensures { result ≡ specs.is_visible byte } { !byte.is_ascii_control() });
+    if stays && visible { location } else { "/" }
 }
 
 #[cfg(test)]
@@ -53,7 +63,7 @@ mod tests {
         let response = redirect("/tasks?done=1");
         assert_eq!(response.status().as_u16(), 303);
         assert_eq!(response.headers().get("location"), Some("/tasks?done=1"));
-        for unsafe_target in ["//evil.test", "https://evil.test", "/\\evil.test", "evil", "", "/a\r\nSet-Cookie: x"] {
+        for unsafe_target in ["//evil.test", "https://evil.test", "/\\evil.test", "evil", "", "/a\r\nSet-Cookie: x", "/\t/evil.test", "/\n/evil.test", "/\r\\evil.test", "/a\u{7f}"] {
             assert_eq!(redirect(unsafe_target).headers().get("location"), Some("/"), "{unsafe_target:?}");
         }
     }
