@@ -147,15 +147,21 @@ able to call it, and list those routes for me at the end.
 
 ## Add it to your app
 
-If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+An app that you start with `--web` already includes this library. Use the steps below when you add rattle-framework-web to an app that does not have it yet. The way you add it depends on how the app was created.
+
+### How do I add it with the script?
+
+If you created the app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), the script can add this library and the libraries that it needs. Run this command in the app's folder:
 
 ```sh
 python3 libs/rattle-framework/scripts/app.py add web
 ```
 
-It also adds any other libraries that this one needs.
+The script also adds any other libraries that this one needs.
 
-If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_web//:web` to the `deps` in `BUILD.bazel`:
+### How do I add it by hand?
+
+If you set up the app by hand, clone this library next to the other libraries. Then add this to `MODULE.bazel`, and add `@rattle_framework_web//:web` to the `deps` in `BUILD.bazel`:
 
 ```
 bazel_dep(name = "rattle_framework_web")
@@ -165,7 +171,7 @@ local_path_override(
 )
 ```
 
-For the shared registry and clone instructions, see [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md). This library's module is `rattle_framework_web`.
+The Bazel module for this library is `rattle_framework_web`. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for cloning a library and for the unofficial community registry.
 
 ## Run the example above
 
