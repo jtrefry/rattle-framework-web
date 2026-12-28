@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="#add-it-to-your-app">Add it to your app</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
@@ -144,6 +144,28 @@ guide that it links to, and start the app with the script named there. Keep
 and never remove the check. Mark a route `public` only if a stranger should be
 able to call it, and list those routes for me at the end.
 ```
+
+## Add it to your app
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this in the app's folder:
+
+```sh
+python3 libs/rattle-framework/scripts/app.py add web
+```
+
+It also adds any other libraries that this one needs.
+
+If you set up your app by hand, add this to `MODULE.bazel`, and add `@rattle_framework_web//:web` to the `deps` in `BUILD.bazel`:
+
+```
+bazel_dep(name = "rattle_framework_web")
+local_path_override(
+    module_name = "rattle_framework_web",
+    path = "../rattle-framework-web",
+)
+```
+
+For the shared registry and clone instructions, see [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md). This library's module is `rattle_framework_web`.
 
 ## Run the example above
 
