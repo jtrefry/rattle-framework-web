@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#the-design">The design</a> · <a href="#a-complete-app">A complete app</a> · <a href="#start-your-own">Start your own</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="GUIDE.md">Guide</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
@@ -144,6 +144,34 @@ guide that it links to, and start the app with the script named there. Keep
 and never remove the check. Mark a route `public` only if a stranger should be
 able to call it, and list those routes for me at the end.
 ```
+
+## How do I add this library to my app?
+
+An app that you start with `--web` already includes this library. Use the steps below when you add rattle-framework-web to an app that does not have it yet. The way you add it depends on how the app was created.
+
+### How do I add it with the script?
+
+If you created the app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), the script can add this library and the libraries that it needs. Run this command in the app's folder:
+
+```sh
+python3 libs/rattle-framework/scripts/app.py add web
+```
+
+The script also adds any other libraries that this one needs.
+
+### How do I add it by hand?
+
+If you set up the app by hand, clone this library next to the other libraries. Then add this to `MODULE.bazel`, and add `@rattle_framework_web//:web` to the `deps` in `BUILD.bazel`:
+
+```
+bazel_dep(name = "rattle_framework_web")
+local_path_override(
+    module_name = "rattle_framework_web",
+    path = "../rattle-framework-web",
+)
+```
+
+The Bazel module for this library is `rattle_framework_web`. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) has the shared instructions for cloning a library and for the unofficial community registry.
 
 ## Run the example above
 
