@@ -1,0 +1,24 @@
+-- SPDX-License-Identifier: MIT
+
+from Prim.Native.Nat use ℕ
+from Rattle.core.specs.Text.Char use is_ascii_control
+from RattleLanguage.Options use all
+from std.Bool use Bool, not, true
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌≢◌
+from std.Path use ◌≡◌
+
+-- An address that stays on this site: it starts with one `/` (47), and no
+-- second `/` or `\` (92) follows. A browser takes those for another site.
+abbrev pub StartsHere : List ℕ → Type 0
+StartsHere [] = ⊥
+StartsHere (first ∷ []) = first ≡ 47
+StartsHere (first ∷ next ∷ _) = (first ≡ 47) × (next ≢ 47) × (next ≢ 92)
+
+-- No control character of ASCII. A browser drops a tab and a line break, and
+-- then what stands after them can count as the start.
+abbrev pub is_visible : ℕ → Bool
+is_visible byte = not (is_ascii_control byte)
+
+abbrev pub StaysHere : List ℕ → Type 0
+StaysHere location = StartsHere location × (all is_visible location ≡ true)
