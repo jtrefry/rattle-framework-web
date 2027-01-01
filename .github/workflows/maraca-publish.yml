@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 
-# Publish this library to maraca.dev for the first time.
+# Publish this library to maraca.dev.
 # A person starts this by hand: Actions, Publish to maraca, Run workflow.
-# The job uses the MARACA_TOKEN repository secret. It lists
-# rattle_framework_web only when that seed is still missing.
+# The job uses the MARACA_TOKEN repository secret. It publishes the
+# MODULE.bazel version, including an update of a seed that is already listed.
 name: Publish to maraca
 
 on:
@@ -168,16 +168,46 @@ jobs:
           print(f"publishing {name} {version}")
           PY
 
-      - name: Refuse to update a seed that is already listed
+      - name: Compare the live maraca version to MODULE.bazel
+        id: live
         run: |
           set -euo pipefail
-          code=$(curl -sS -o /dev/null -w '%{http_code}' https://maraca.dev/api/v1/seeds/rattle_framework_web)
-          if [ "$code" != "404" ]; then
-            echo "rattle_framework_web is already listed (HTTP $code); refusing to update it"
-            exit 1
-          fi
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
 
-      - name: Publish the first listing
+          module = Path("MODULE.bazel").read_text()
+          match = re.search(r'module\(\s*name\s*=\s*"([^"]+)"\s*,\s*version\s*=\s*"([^"]+)"', module)
+          if not match:
+              raise SystemExit("MODULE.bazel is missing name and version")
+          name, version = match.group(1), match.group(2)
+          import subprocess
+          fetched = subprocess.run(
+              ["curl", "-sS", "-o", "/tmp/maraca-seed.json", "-w", "%{http_code}", f"https://maraca.dev/api/v1/seeds/{name}"],
+              check=True,
+              capture_output=True,
+              text=True,
+          )
+          code = fetched.stdout.strip()
+          latest = ""
+          if code == "200":
+              latest = json.loads(Path("/tmp/maraca-seed.json").read_text()).get("latest_version") or ""
+          elif code != "404":
+              raise SystemExit(f"maraca {name} returned HTTP {code}")
+          print(f"{name} MODULE.bazel {version} maraca {latest or 'missing'}")
+          skip = latest == version
+          if skip:
+              print(f"{name} is already {version}")
+          out = os.environ["GITHUB_OUTPUT"]
+          with open(out, "a", encoding="utf-8") as fh:
+              fh.write(f"skip={'true' if skip else 'false'}\n")
+              fh.write(f"version={version}\n")
+          PY
+
+      - name: Publish the MODULE.bazel version
+        if: steps.live.outputs.skip != 'true'
         env:
           MARACA_TOKEN: ${{ secrets.MARACA_TOKEN }}
         run: |
