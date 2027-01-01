@@ -2,6 +2,8 @@
 
 from Prim.Native.Nat use ℕ
 from Rattle.core.specs.Text.Char use is_ascii_control
+from Rattle.core.specs.Text.Str.Pattern use EndIs, StripsAll, drop_last
+from Rattle.core.specs.Text.Utf8 use IsLast
 from RattleLanguage.Options use all
 from std.Bool use Bool, not, true
 from std.List use List, [], ◌∷◌
@@ -22,3 +24,7 @@ is_visible byte = not (is_ascii_control byte)
 
 abbrev pub StaysHere : List ℕ → Type 0
 StaysHere location = StartsHere location × (all is_visible location ≡ true)
+
+-- A prefix without any `/` (47) at its end.
+abbrev pub TrimsSlashes : (prefix kept : List ℕ) → Type 0
+TrimsSlashes = StripsAll (EndIs IsLast λ c. c ≡ 47) drop_last

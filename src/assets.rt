@@ -49,7 +49,9 @@ const IMMUTABLE: &str = "public, max-age=31536000, immutable";
 
 impl Assets {
     /// Empty set served under `prefix`, such as `/assets`.
-    pub fn new(prefix: &str) -> Assets {
+    pub fn new(prefix: &str) -> Assets
+        ensures { specs.TrimsSlashes prefix.now result.prefix × (result.files ≡ []) × (result.live ≡ None) }
+    {
         Assets { prefix: prefix.trim_end_matches('/').to_string(), files: Vec::new(), live: None }
     }
 

@@ -5,7 +5,7 @@ mod Redirects {𝓁} ⦃this_target : ThisTarget⦄ where
 from Rattle.core.specs.Lemmas.Auto use with_elements, with_lists
 from Rattle.core.specs.Lemmas.Traits.Listing use all_pass, items
 use Rattle.web.crate.needs {𝓁} as needs
-from Rattle.web.specs use StartsHere, is_visible
+from Rattle.web.specs use StartsHere, StaysHere, is_visible
 from std.Bool use true
 from std.Logic use inl, inr
 from std.Path use ◌≡◌
@@ -17,6 +17,9 @@ response-on_this_site-returns k =
       | inl way ↦
           let starts : StartsHere k.args.location.now =
             grind (with_elements, with_lists, k.after-if-len-eq1.branch, way.if-stays.is, k.as_bytes.ensures.same) in
-          inr (grind (way.value-is), (starts, grind (each, way.if-visible.is)))
-      | inr way ↦ inl (grind (way.value-is))
+          let stays : StaysHere k.args.location.now = (starts, grind (each, way.if-visible.is)) in
+          (λ _. grind (way.value-is), λ leaves. absurd (leaves stays))
+      | inr way ↦
+          (λ stays. absurd (grind (with_elements, with_lists, stays.0, stays.1, each, k.after-if-len-eq1.branch, way.not-then-stays.branch, k.as_bytes.ensures.same)),
+            λ _. grind (way.value-is))
     ]
