@@ -42,8 +42,12 @@ pub fn redirect(location: &str) -> Response {
 }
 
 /// `location` if it stays on this site, and `/` if not.
-fn on_this_site(location: &str) -> &str
-    ensures { (result.now ≡ [ 47 ]) ⊎ ((result.now ≡ location.now) × specs.StaysHere location.now) }
+#[total]
+pub fn on_this_site(location: &str) -> &str
+    ensures {
+        (specs.StaysHere location.now → result.now ≡ location.now)
+        × ((specs.StaysHere location.now → ⊥) → result.now ≡ [ 47 ])
+    }
 {
     let stays = match location.as_bytes() {
         [b'/'] => true,

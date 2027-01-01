@@ -18,9 +18,10 @@ rattle = "0.1.0"
 require_proved = true
 
 [dependencies]
-rattle_framework_axum = "0.1.0"
-rattle_framework_base = "0.1.0"
-rattle_framework_crypto = "0.1.0"
-rattle_framework_gzip = "0.1.0"
-rattle_framework_html = "0.1.0"
-rattle_framework_http = "0.1.0"
+rattle_framework_axum = "0.4.0"
+rattle_framework_base = "0.4.0"
+rattle_framework_crypto = "0.4.0"
+rattle_framework_gzip = "0.4.0"
+rattle_framework_html = "0.4.0"
+rattle_framework_http = "0.4.0"
+rattle_framework_json = "0.4.0"

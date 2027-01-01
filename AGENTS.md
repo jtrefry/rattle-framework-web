@@ -11,6 +11,7 @@
 - Keep the library and the examples proved, and never able to panic. Only the test modules go unproved: they are named in `unproved_tests`, and the test rule alone says `proved = False`.
 - Use the Rust dialect and Bazel. Start each file with `SPDX-License-Identifier: MIT`. Put no copyright notice of our own on anything, and keep every notice of an outside project.
 - **Never send a browser to another site.** `redirect` uses `on_this_site`, whose contract says which addresses stay here. Whatever else sends a browser on uses it too.
+- `Assets::new` cuts every `/` at the end of a prefix, and its contract says so. So the path of a file has one `/` after the prefix.
 - Write unit tests and integration tests. A change is done when `bazel test //...` passes, and so do `scripts/test_runtime.sh` and `scripts/test_browser.mjs bazel-bin/tasks`.
 - Every sample in `GUIDE.md` and `docs/reference.md` is in one of the examples, and CI fails if they differ. `examples/guide` has the app after some of the steps, so change it together with the guide.
 - When a goal is done, update the count, percent, and checklist in `docs/goals.md`.

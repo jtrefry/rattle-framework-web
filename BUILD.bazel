@@ -143,3 +143,15 @@ rattle_binary(
         "@rattle_framework_session//:session",
     ],
 )
+
+# How long the main functions take: bazel run -c opt //:bench
+# `maraca bench` cannot build it, since our `axum` repo has the core in a folder.
+rattle_binary(
+    name = "bench",
+    const_eval = True,
+    proofs = EXAMPLE_PROOFS,
+    root = "benches/bench.rt",
+    specs = [],
+    srcs = ["benches/bench.rt"],
+    deps = DEPS + [":web"],
+)

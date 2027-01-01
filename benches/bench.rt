@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use web::axum::http::HeaderMap;
+use web::axum::IntoResponse;
+use web::{redirect, Assets, Html, Page};
+
+const ROUNDS: u32 = 7;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+fn main() {
+    let mut assets = Assets::new("/assets");
+    let style = "body { margin: 0; color: #222; }\n".repeat(512);
+    assets.add("app.css", style.clone().into_bytes());
+    assets.add_runtime();
+    measure("assets_path", 20_000, 7, || {
+        black_box(assets.path(black_box("app.css")).is_some());
+    });
+    let path = assets.path("app.css").unwrap_or_default();
+    let name = path.rsplit('/').next().unwrap_or("");
+    let plain = HeaderMap::new();
+    measure("assets_respond", 5_000, style.len(), || {
+        black_box(assets.respond(black_box(name), &plain));
+    });
+    let mut zipped = HeaderMap::new();
+    if zipped.append("Accept-Encoding", "gzip, br").is_err() {
+        return;
+    }
+    measure("assets_respond_gzip", 5_000, style.len(), || {
+        black_box(assets.respond(black_box(name), &zipped));
+    });
+    measure("redirect", 20_000, 9, || {
+        black_box(redirect(black_box("/lists/17")));
+    });
+    let mut list = Html::new();
+    list.element("ul", &[("class", "notes")], |list| {
+        for index in 0..100u32 {
+            list.element("li", &[], |item| {
+                item.text(&format!("Note {index} <3"));
+            });
+        }
+    });
+    measure("page", 5_000, list.as_str().len(), || {
+        black_box(Page(black_box(&list).clone()).into_response());
+    });
+}
