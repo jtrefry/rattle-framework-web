@@ -23,7 +23,10 @@ Then read `my-app/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 - "doesn't implement `StartsWithCaller`" means that a route is not `public` and its handler's first argument does not sign the caller in.
 - "an_earlier_route_takes_its_requests" means that an earlier route in the table hides a later one.
 - Set `const_eval = True` on every Bazel target that uses `routes!`.
-- Rattle is a research preview, for x86-64 Linux, with no TLS. Say so to the user before they deploy anything.
+- To put the app online, follow https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/deploy.md, which an app also has in `libs/rattle-framework/docs/deploy.md`. It starts with what only the user can do or decide. Ask about those things first.
+- Visitors need `https://`. A proxy such as Caddy does that for any website that matters. The app can also do it itself, with the library `certificates`, but that is experimental, and no outside expert has reviewed it. Let the user choose.
+- Never accept the terms of a certificate authority for the user. Show them the link and ask, before you write `Terms::Accepted`.
+- Rattle is a research preview, for x86-64 Linux. Say so to the user before they deploy anything.
 - A handler that shows a page returns `Page(html)`. `Html` alone is a part of a page, and no answer. `html.island(...)` needs `use web::Islands`.
 - Handlers are plain functions of extractors. The routes are one `web::routes!` table. Take the caller from `SignedIn` of rattle-framework-session, which must be the first argument, and never from the body or the path.
 - Write `public` on a route only when strangers may call it.
