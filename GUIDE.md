@@ -444,7 +444,8 @@ TypeScript checks the route, its values, the body, and how you use the answer. I
 
 ## 9. Run it in production
 
-- **HTTPS:** Rattle does not support TLS yet. Put a proxy in front of your app, such as Caddy, nginx or a cloud load balancer. Let the app listen on `127.0.0.1` or on a private network only.
+- **The steps:** [Put your app online](https://github.com/jtrefry/rattle-framework/blob/main/docs/deploy.md) goes through all of them, from the server to the first visit, and says what only the owner of the website can do.
+- **HTTPS:** put a proxy in front of your app, such as Caddy, nginx or a cloud load balancer. Let the app listen on `127.0.0.1` or on a private network only. The app can also serve `https://` itself. That is experimental, because no outside expert has reviewed our TLS yet.
 - **Keys:** read `TASKS_SESSION_KEY` from a secret store.
 - **Restarts:** your code cannot panic, but the program still stops if it runs out of memory. Use something that restarts it, such as systemd with `Restart=always`, or a container platform.
 - **Data:** save your data with [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store). This example keeps it in memory.

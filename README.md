@@ -212,7 +212,7 @@ cd rattle-framework-web && bazel run //:hello
 - **Rattle is a research preview.** Anthropic says that it has not been security audited and should not be used in production. The same is true of this framework. Use it to learn and to build prototypes.
 - **Know what the proof covers.** The compiler proves that your code is memory safe and can never panic. It does not prove that the code does the right thing. Some parts of the libraries are proved to do that too: text on a page is escaped correctly, `redirect` never leads to another site, and a session is only accepted if its signature was right and it has not expired. Everything else is tested. [Rattle's threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains what the proofs assume.
 - **You decide who may see what.** The framework makes sure that you know who is calling. Whether that person may see a certain record is a rule that you have to write and review.
-- **There is no TLS.** Put a proxy such as Caddy in front of your app to get HTTPS.
+- **HTTPS comes from a proxy,** such as Caddy, for any website that matters. Your app can also serve it without one, but that is experimental, because no outside expert has reviewed our TLS yet. [Put your app online](https://github.com/jtrefry/rattle-framework/blob/main/docs/deploy.md) shows both ways.
 - **Running out of memory** still stops the program, so use something that restarts it.
 - **The server runs on x86-64 Linux only.**
 
